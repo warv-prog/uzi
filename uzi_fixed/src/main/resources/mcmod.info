@@ -1,0 +1,13 @@
+[{
+  "modid": "snipinko",
+  "name": "Uzi",
+  "description": "Uzi client",
+  "version": "${version}",
+  "mcversion": "${mcversion}",
+  "url": "",
+  "authorList": ["uzi"],
+  "credits": "",
+  "logoFile": "",
+  "screenshots": [],
+  "dependencies": []
+}]

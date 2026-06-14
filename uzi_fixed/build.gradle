@@ -1,0 +1,83 @@
+buildscript {
+    repositories {
+        maven { url = "https://maven.minecraftforge.net" }
+        maven { url = "https://repo.spongepowered.org/maven" }
+        maven { url = "https://jitpack.io" }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:2.1-SNAPSHOT'
+        classpath 'org.spongepowered:mixingradle:0.6-SNAPSHOT'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle.forge'
+apply plugin: 'org.spongepowered.mixin'
+
+sourceCompatibility = JavaVersion.VERSION_1_8
+targetCompatibility = JavaVersion.VERSION_1_8
+
+version          = "1.0.0"
+group            = "com.snipinko"
+archivesBaseName = "Uzi"
+
+minecraft {
+    version  = "1.8.9-11.15.1.2318-1.8.9"
+    runDir   = "run"
+    mappings = "stable_22"
+}
+
+compileJava.options.encoding = 'UTF-8'
+
+repositories {
+    maven { url = "https://repo.spongepowered.org/maven" }
+    mavenCentral()
+}
+
+configurations {
+    shade
+    compile.extendsFrom shade
+    annotationProcessor
+}
+
+dependencies {
+    shade('org.spongepowered:mixin:0.7.11-SNAPSHOT') {
+        transitive = false
+    }
+    annotationProcessor('org.spongepowered:mixin:0.8.5-SNAPSHOT') {
+        transitive = false
+    }
+    // AccountManager is now embedded as source — no external jar needed
+}
+
+mixin {
+    add sourceSets.main, "mixins.snipinko.refmap.json"
+}
+
+jar {
+    // Bundle the mixin library so MixinTweaker is available at launch
+    from { configurations.shade.collect { it.isDirectory() ? it : zipTree(it) } }
+
+    manifest {
+        attributes(
+            'TweakClass':   'org.spongepowered.asm.launch.MixinTweaker',
+            'MixinConfigs': 'mixins.snipinko.json',
+            'FMLCorePluginContainsFMLMod': 'true',
+            'ForceLoadAsMod': 'true'
+        )
+    }
+}
+
+processResources {
+    inputs.property "version", project.version
+    inputs.property "mcversion", project.minecraft.version
+
+    from(sourceSets.main.resources.srcDirs) {
+        include 'mcmod.info'
+        expand 'version': project.version, 'mcversion': project.minecraft.version
+    }
+
+    from(sourceSets.main.resources.srcDirs) {
+        exclude 'mcmod.info'
+    }
+}
